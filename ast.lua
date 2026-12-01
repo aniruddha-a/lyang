@@ -237,20 +237,39 @@ function _not_yet_included (m)
     end
 end
 
+-- Schema nodes a submodule contributes to the parent module's tree
+local include_content_nodes = {
+    container    = true,
+    list         = true,
+    leaf         = true,
+    ['leaf-list']= true,
+    choice       = true,
+    anyxml       = true,
+    uses         = true,
+    grouping     = true,
+    typedef      = true,
+    notification = true,
+    rpc          = true,
+}
+
 function _expand_inplace_includes (mm)
     if not mm.kids then return end
 
     local t = mm.kids[1].node -- Directly get into the module/submodule's contents
+    local additions = {}
     for _, k in ipairs(t.kids) do
         if k.id == 'include' and _not_yet_included(k.val) then
             local im = get_tree(k.val) -- get included module/submodule tree
             local it = im.kids[1].node  -- get into mod/submod contents
             for _, j in ipairs(it.kids) do
-                if j.id == 'container' or j.id == 'list' then -- Expand only content nodes from includes to main module
-                    table.insert(t.kids, j)
+                if include_content_nodes[j.id] then
+                    table.insert(additions, j)
                 end
             end
         end
+    end
+    for _, j in ipairs(additions) do
+        table.insert(t.kids, j)
     end
 end
 
@@ -442,6 +461,7 @@ function _store_import_prefixes(t)
 end
 
 function ast.expand_inplace(t)
+    ast.prefixes = {} -- reset per-module; stale prefixes from prior modules corrupt _get_grouping
     _store_import_prefixes(t)
     _expand_inplace_includes(t)
     _expand_inplace_uses(t) -- groupings
