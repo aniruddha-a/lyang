@@ -201,7 +201,7 @@ function _expand_inplace_augment(mm)
         while t and idx <= #ptbl do                     -- for as many levels in the path
             local ns, pname = utils.split_ns(ptbl[idx]) -- path components maybe namespaced
             if not pname then pname = ns end            -- when no namespace
-            found = false
+            local found = false
             for _, k in ipairs(t.kids) do
                 if k.val == pname and (k.id == 'container' or k.id == 'list') then -- augment can be only under a content node
                     idx = idx + 1
@@ -265,16 +265,19 @@ function _get_grouping(name)
     if grp then return grp end
 
     local ns, n = utils.split_ns(name)
-    g = ast.prefixes[ns]..':'..n
-    print(colors("%{cyan}Canonicalize namespace: %{bright}".. name.. "%{reset} %{cyan} => ".. g .."%{reset}"))
-    grp = checks.groupings[g]
+    if n then -- name has a namespace prefix
+        local modname = ast.prefixes[ns]
+        if modname then
+            g = modname..':'..n
+            print(colors("%{cyan}Canonicalize namespace: %{bright}".. name.. "%{reset} %{cyan} => ".. g .."%{reset}"))
+            grp = checks.groupings[g]
+            if grp then return grp end
+        end
+        grp = checks.groupings[n]
+        if grp then return grp end
+    end
 
-    if grp then return grp end
-
-    grp = checks.groupings[n]
-    if grp then return grp end
-
-    assert(grp, 'No such group found: '.. name)
+    assert(false, 'No such group found: '.. name)
 end
 
 -- First lets completely expand all 'uses', whether within 'grouping's or
@@ -288,7 +291,7 @@ function _expand_inplace_uses(t)
             has_more_uses = false
             for i,k in ipairs(t.kids) do
                 if k.id == 'uses' then
-                    cg = _get_grouping(k.val)
+                    local cg = _get_grouping(k.val)
                     for p,q in pairs(cg.kids) do -- copy over in the same order as found in grouping
                         table.insert(newkids, q)
                         if q.id == 'uses' then has_more_uses = true end
@@ -425,9 +428,12 @@ function _store_import_prefixes(t)
             for _,s in ipairs(k.node.kids) do
                 if s.id == 'import' then
                     modname = utils.strip_quote(s.val)
-                    if s.node.kids[1].id == 'prefix' then -- XXX:assume first entry is prefix?
-                        pfx = utils.strip_quote(s.node.kids[1].val)
-                        ast.prefixes[pfx] = modname
+                    for _, sk in ipairs(s.node.kids) do
+                        if sk.id == 'prefix' then
+                            pfx = utils.strip_quote(sk.val)
+                            ast.prefixes[pfx] = modname
+                            break
+                        end
                     end
                 end
             end

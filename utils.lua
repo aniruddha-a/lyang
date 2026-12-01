@@ -110,11 +110,11 @@ function utils.split_ns(s)
 end
 
 function utils.strip_ext (f)
-    return f:gsub('.yang$', '')
+    return f:gsub('%.yang$', '')
 end
 
 function utils.is_abs_path(s)
-    return s:match('^/') == a
+    return s:match('^/') ~= nil
 end
 
 function utils.path_components(path)

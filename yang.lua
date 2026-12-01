@@ -48,7 +48,7 @@ function do_validate()
     end
     table.sort(sortedmods)
     for i, mod in ipairs(sortedmods) do
-        tree = modules.name[mod]
+        local tree = modules.name[mod]
         ast.expand_inplace(tree)
         if checks.run(tree, mod, modules) then
             print(colors('%{bright}'..mod..'%{reset}: %{green}Validated successfully%{reset}'))

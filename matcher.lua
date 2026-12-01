@@ -51,7 +51,7 @@ function _domatch(name, data)
     if not n then
         print("Failed to match '"..name.."'.", "stop @:"..pos);
     else
-        if n >= #data then
+        if n > #data then
             print(colors('%{bright}'..name..':%{green} Matched entirely%{reset}'))
             -- Load only the import/includes, so that we can continue further matching
             checks.load_sub(ast, matcher.modules)
@@ -126,7 +126,7 @@ function matcher.run(modules, args)
     end
     table.sort(modarr) -- predictable order
     for _,mod in ipairs(modarr) do
-        t = modules.name[mod]
+        local t = modules.name[mod]
         print(colors('%{bright}'..modname..'%{reset}:%{yellow} Requires '..mod..'%{reset}'))
         ast.init(mod, debug > 2 and true or false)
         data = _read_file(utils.find_file(mod))

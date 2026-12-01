@@ -45,6 +45,13 @@ local function check_module(t)
             end
             header_seen = true
         end
+        if k.id == 'organization' or k.id == 'contact' or
+           k.id == 'description'  or k.id == 'reference' then
+            if not header_seen then
+                -- meta statements belong after the header, not a hard error per RFC but flag it
+            end
+            meta_seen = true
+        end
         if k.id == 'import' or k.id == 'include' then
             if meta_seen or revision_seen then
                 perror("'import'/'include' statements should be before"..
