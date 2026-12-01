@@ -1,0 +1,10 @@
+module err-import-order {
+    namespace 'http://err-import-order';
+    prefix eio;
+
+    organization 'Test Org';
+
+    import ietf-inet-types {
+        prefix inet;
+    }
+}

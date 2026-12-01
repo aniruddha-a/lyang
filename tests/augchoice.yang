@@ -1,0 +1,20 @@
+module augchoice {
+    namespace 'http://augchoice';
+    prefix ac;
+
+    container menu {
+        choice pick {
+            case drinks {
+                leaf beer { type uint8; }
+            }
+            case food {
+                leaf pizza { type uint8; }
+            }
+        }
+    }
+
+    augment "/menu/pick/drinks" {
+        leaf martini  { type uint8; }
+        leaf prosecco { type uint8; }
+    }
+}

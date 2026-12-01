@@ -1,0 +1,7 @@
+module err-rev-order {
+    namespace 'http://err-rev-order';
+    prefix ero;
+
+    revision 2016-01-01 { description 'old revision'; }
+    revision 2017-06-01 { description 'newer but listed second'; }
+}

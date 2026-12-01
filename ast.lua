@@ -177,6 +177,11 @@ end
 function _expand_inplace_augment(mm)
     if not mm.kids then return end
 
+    local augment_target = {
+        container = true, list = true, choice = true,
+        case = true, rpc = true, notification = true,
+    }
+
     local augments = {}
     local t = mm.kids[1].node -- Directly get into the module/submodule's contents
     for _, k in ipairs(t.kids) do
@@ -184,11 +189,6 @@ function _expand_inplace_augment(mm)
             table.insert(augments, { path = k.val, contents = k.node.kids }) -- path can be repeated in multiple augments, cant use as key
         end
     end
-
-    -- XXX: Do we have to first expand grouping at this stage
-    -- before attempting augment path processsing?
-    -- What if the path that we are trying to find, wont exist
-    -- unless grouping expansion has been completed !?
 
     if #augments == 0 then return end
 
@@ -203,7 +203,8 @@ function _expand_inplace_augment(mm)
             if not pname then pname = ns end            -- when no namespace
             local found = false
             for _, k in ipairs(t.kids) do
-                if k.val == pname and (k.id == 'container' or k.id == 'list') then -- augment can be only under a content node
+                if (k.val == pname and augment_target[k.id]) or
+                   ((k.id == 'input' or k.id == 'output') and k.id == pname) then
                     idx = idx + 1
                     t = k.node
                     found = true

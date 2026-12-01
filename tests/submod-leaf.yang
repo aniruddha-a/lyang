@@ -1,0 +1,11 @@
+module submod-leaf {
+    namespace 'http://submod-leaf';
+    prefix sl;
+
+    include submod-leaf-sub;
+
+    container wrapper {
+        uses sub-grp;
+        leaf w-leaf { type string; }
+    }
+}

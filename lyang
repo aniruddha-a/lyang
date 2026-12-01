@@ -20,10 +20,35 @@ if [[ ! -e $CLI_SO ]]; then
 fi
 
 if [[ $1 == test ]]; then
+    passed=0; failed=0
     for i in tests/*.yang; do
-        echo "==> Running $i"
-        lua yang.lua $2 $3 $i # All files from tests dir
+        out=$(lua5.2 yang.lua "$i" 2>&1)
+        base=$(basename "$i")
+        if [[ $base == err-* ]]; then
+            # Negative test: must produce at least one validation error
+            if echo "$out" | grep -qE 'Error:|errors found'; then
+                echo "PASS (expected error): $i"
+                ((passed++))
+            else
+                echo "FAIL (expected error but got none): $i"
+                echo "$out"
+                ((failed++))
+            fi
+        else
+            # Positive test: must be clean
+            if echo "$out" | grep -qE 'Error:|errors found|Failed'; then
+                echo "FAIL: $i"
+                echo "$out" | grep -E 'Error:|errors found|Failed'
+                ((failed++))
+            else
+                echo "PASS: $i"
+                ((passed++))
+            fi
+        fi
     done
+    echo ""
+    echo "Results: $passed passed, $failed failed"
+    [[ $failed -eq 0 ]] || exit 1
 else
-    lua yang.lua $@  # Single file with all args passed as-is
+    lua5.2 yang.lua $@  # Single file with all args passed as-is
 fi

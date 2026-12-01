@@ -1,0 +1,8 @@
+module err-no-type {
+    namespace 'http://err-no-type';
+    prefix ent;
+
+    leaf bad-leaf {
+        description 'this leaf has no type';
+    }
+}

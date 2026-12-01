@@ -1,0 +1,23 @@
+submodule submod-leaf-sub {
+    belongs-to submod-leaf;
+
+    typedef sub-str {
+        type string;
+    }
+
+    grouping sub-grp {
+        leaf sg-leaf { type sub-str; }
+    }
+
+    leaf top-leaf {
+        type sub-str;
+    }
+
+    leaf-list top-llist {
+        type uint32;
+    }
+
+    container sub-cont {
+        leaf sc-leaf { type string; }
+    }
+}

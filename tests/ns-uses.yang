@@ -1,0 +1,12 @@
+module ns-uses {
+    namespace 'http://ns-uses';
+    prefix nu;
+
+    import ns-uses-lib {
+        prefix lib;
+    }
+
+    container C1 {
+        uses lib:lib-grp;
+    }
+}

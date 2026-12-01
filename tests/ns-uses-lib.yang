@@ -1,0 +1,9 @@
+module ns-uses-lib {
+    namespace 'http://ns-uses-lib';
+    prefix nul;
+
+    grouping lib-grp {
+        leaf lib-leaf   { type string; }
+        leaf lib-count  { type uint32; }
+    }
+}
